@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova guia</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="main.js" defer></script>
+</head>
+
+<body>
+    <div class="page-controls" role="toolbar" aria-label="Controles da página">
+        <!-- 1. Criação -->
+        <button id="add-link" class="glass pill" type="button" aria-label="Adicionar link" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Adicionar link</span>
+        </button>
+
+        <span class="controls-separator" data-edit-only hidden aria-hidden="true"></span>
+
+        <!-- 2. Aparência (Layout e Fundo) -->
+        <button id="layout-toggle" class="glass pill" type="button" aria-pressed="false"
+            aria-label="Alternar para o layout em painel" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>Layout: grade</span>
+        </button>
+        <button id="background-toggle" class="glass pill" type="button" aria-label="Trocar imagem de fundo" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span>Trocar fundo</span>
+        </button>
+        <button id="background-reset" class="glass pill" type="button" aria-label="Restaurar imagem de fundo padrão" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Fundo padrão</span>
+        </button>
+
+        <span class="controls-separator" data-edit-only hidden aria-hidden="true"></span>
+
+        <!-- 3. Backup -->
+        <button id="export-config" class="glass pill" type="button" aria-label="Exportar arquivo de configuração" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Exportar</span>
+        </button>
+        <button id="import-config" class="glass pill" type="button" aria-label="Importar arquivo de configuração" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Importar</span>
+        </button>
+
+        <span class="controls-separator" data-edit-only hidden aria-hidden="true"></span>
+
+        <!-- 4. Finalização -->
+        <button id="cancel-edits" class="glass pill danger-ghost" type="button" aria-label="Descartar alterações e sair" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m18 6-12 12M6 6l12 12"></path>
+            </svg>
+            <span>Descartar</span>
+        </button>
+        <button id="edit-toggle" class="glass pill" type="button" aria-pressed="false"
+            aria-label="Personalizar página">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+            </svg>
+            <span>Personalizar</span>
+        </button>
+    </div>
+
+    <input id="background-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+    <input id="config-input" type="file" accept="application/json,.json" hidden>
+
+    <p id="edit-hint" class="edit-hint glass pill" aria-live="polite" hidden>
+        Arraste para reorganizar ou mover entre grupos · Clique para editar
+    </p>
+    <p id="app-status" class="app-status glass pill" aria-live="polite" hidden></p>
+
+    <div id="grid-layout" class="container center column">
+        <div class="clock column">
+            <p id="hora"></p>
+            <p id="data"></p>
+        </div>
+
+        <form class="search-form glass" action="https://www.google.com/search" method="GET">
+            <input type="text" autocomplete="off" name="q" placeholder="Pesquisar no Google..." autofocus required>
+            <button class="pill" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-4-4"></path>
+                </svg>
+                <span>Buscar</span>
+            </button>
+        </form>
+
+        <div class="cards" data-link-list="grid" data-empty-text="Nenhum link adicionado ainda. Clique em &quot;Personalizar&quot; no canto superior para começar."></div>
+    </div>
+
+    <div id="panel-layout" class="panel-layout" hidden>
+        <div class="panel-sidebar-column">
+            <aside data-link-list="sidebar" data-group-id="useful-links" data-empty-text="Sem links neste grupo">
+                <div class="group-heading">
+                    <h1 data-group-title>Links úteis</h1>
+                    <div class="group-heading-actions">
+                        <button class="glass pill group-icon-btn" type="button" data-add-to-group="useful-links"
+                            aria-label="Adicionar link em Links úteis" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                        </button>
+                        <button class="glass pill group-icon-btn group-title-edit" type="button" data-edit-group="useful-links"
+                            aria-label="Editar título Links úteis" hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <button id="add-sidebar-group" class="glass pill add-group" type="button" data-add-group-location="sidebar" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
+                    <path d="M12 10v7M8.5 13.5h7"></path>
+                </svg>
+                <span>Adicionar grupo</span>
+            </button>
+        </div>
+
+        <div class="layout-divider"></div>
+
+        <main>
+            <header>
+                <div class="clock column">
+                    <p class="panel-clock-time"></p>
+                    <p class="panel-clock-date"></p>
+                </div>
+            </header>
+
+            <section class="panel-content">
+                <form class="search-form glass" action="https://www.google.com/search" method="GET">
+                    <input type="text" autocomplete="off" name="q" placeholder="Pesquisar no Google..." required>
+                    <button class="pill" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-4-4"></path>
+                        </svg>
+                        <span>Buscar</span>
+                    </button>
+                </form>
+
+                <div id="extra-groups" data-empty-text="Nenhum grupo criado no painel. Clique em &quot;Adicionar grupo&quot; para organizar seus atalhos."></div>
+
+                <button id="add-group" class="glass pill add-group" type="button" data-add-group-location="main" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
+                        <path d="M12 10v7M8.5 13.5h7"></path>
+                    </svg>
+                    <span>Adicionar grupo</span>
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="link-editor" class="link-editor glass" aria-labelledby="editor-heading">
+        <form id="link-editor-form" class="link-editor-form">
+            <h2 id="editor-heading">Editar link</h2>
+            <label for="editor-title">Nome</label>
+            <input id="editor-title" type="text" maxlength="60" placeholder="Ex: GitHub" required>
+            <label for="editor-url">Endereço (URL)</label>
+            <input id="editor-url" type="url" placeholder="https://exemplo.com" required>
+            <label for="editor-group">Grupo no layout painel</label>
+            <select id="editor-group"></select>
+            <div class="editor-actions">
+                <button id="delete-link" class="glass pill delete-link" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path>
+                    </svg>
+                    <span>Remover</span>
+                </button>
+                <span></span>
+                <button id="cancel-edit" class="glass pill" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m18 6-12 12M6 6l12 12"></path>
+                    </svg>
+                    <span>Cancelar</span>
+                </button>
+                <button class="glass pill primary-action" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                    </svg>
+                    <span>Salvar</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="group-editor" class="link-editor glass" aria-labelledby="group-editor-heading">
+        <form id="group-editor-form" class="link-editor-form">
+            <h2 id="group-editor-heading">Editar grupo</h2>
+            <label for="group-title">Nome do grupo</label>
+            <input id="group-title" type="text" maxlength="60" placeholder="Ex: Trabalho, Estudos, Mídia..." required>
+            <label for="group-location">Localização</label>
+            <select id="group-location">
+                <option value="main">Área principal</option>
+                <option value="sidebar">Barra lateral</option>
+            </select>
+            <label for="group-view">Exibição</label>
+            <select id="group-view">
+                <option value="list">Lista com nomes</option>
+                <option value="icons">Somente ícones</option>
+            </select>
+            <div class="editor-actions">
+                <button id="delete-group" class="glass pill delete-link" type="button" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path>
+                    </svg>
+                    <span>Excluir grupo</span>
+                </button>
+                <span></span>
+                <button id="cancel-group-edit" class="glass pill" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m18 6-12 12M6 6l12 12"></path>
+                    </svg>
+                    <span>Cancelar</span>
+                </button>
+                <button class="glass pill primary-action" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                    </svg>
+                    <span>Salvar</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>
